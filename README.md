@@ -93,6 +93,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
 - **pip3**: pyserial [matplotlib] [pandas]
 - MSP430F5529 board with USB cable (we use a MSP-EXP430F5529LP)
 - Code Composer Studio with msp430 libraries [official link](https://www.ti.com/tool/CCSTUDIO)
+- KLEE for DFA-disabled CADA input set symbolic exection
 - (optional) MSP430 debugger (e.g. MSP430F5529Launchpad version) [board link](https://www.ti.com/tool/MSP-EXP430F5529LP)
 - (optional) Java for the execution of powerConsumption measurement scripts.
 
