@@ -55,8 +55,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
         - `powerConsumption/`: contains all of the scripts for getting the battery consumption with its graphs.
             - `Battery.java`: simulates the battery consumption at various execution rates.
             - `getConsumptions.sh`: script to get all of the power measures via the java script.
-            - `getGraph.py`: script to generate graphs for the power measures obtained with the above script.
-        - `remote_attestation/verifier/verifier.py`: python script acting simulating a verifier for the Remote Attestation. This script computes the HMAC of a block of data.     
+            - `getGraph.py`: script to generate graphs for the power measures obtained with the above script.     
     - `compiler/`: contains the various compilers used by DFA-disabled CADA, with some compilation libraries and some backups.
         - `include_gcc/`: contains some of the includes files required by the compiler and provided by TI.
         - `msp430-gcc-9.2.0.50_linux_instrumented/`: contains the instrumented GCC compiler used by DFA-disabled CADA.
