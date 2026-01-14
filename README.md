@@ -18,7 +18,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
     - `core/`: folder containing all of the files required for the DFA-disabled CADA compilation.
         - `src/`: folder containing all of the source files, both '.c' and '.s' of DFA-disabled CADA.
             - `core.c|.h`: file containing the source code for the main DFA-disabled CADA functions. It is usually used in Measurement stage and Runtime evidence collection .
-            - `virt_fun.s`: assembly file containing the definitions of the various virtual functions. It is usually used in Measurement stage.
+            - `virt_fun.s`: assembly file containing the definitions of the various trampoline functions. It is usually used in Measurement stage.
             - `virt_fun_withoutMeasurement.s`: version without Measurement.
             - `protected_isr.s`: assembly file containing the protected Interrupt Service Routines for the secure interrupt management.
             - `secureContextSwitch.c|.h`: source files for the secure context switch operations which allow the backup and restoration of the RAM, or any other hook operation during a safe context switch.
