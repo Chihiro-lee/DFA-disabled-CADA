@@ -4,7 +4,6 @@
 #include <msp430.h>
 
 #define callSendUpdate() ({asm("BR #0xfed2");})/*{asm("BR #0xfe3e");*/
-#define callSendXor() ({asm("BR #0xfed6");})
 
 
 
@@ -36,31 +35,5 @@ void cada_exit(){
     while (UCA1STAT & UCBUSY);
     UCA1TXBUF = 0x0d;
     while (UCA1STAT & UCBUSY);
-}
-
-void __attribute__((interrupt(USCI_A1_VECTOR))) USCI_A1_ISR(void) {
-    switch(__even_in_range(UCA1IV,4)) {
-    case 0:break;                             
-    case 2: 
-        if (UCA1RXBUF == 'x') { //xor_compute
-            //UCA1IE &= ~UCRXIE;
-            callSendXor();
-            break;
-        }
-        if (UCA1RXBUF == 'r') { //receive_update
-            //UCA1IE &= ~UCRXIE;
-            callSendUpdate();
-            break;
-        }
-        if (UCA1RXBUF == 's') { //stop_app
-            //UCA1IE &= ~UCRXIE;
-            WDTCTL = 6; //reset MCU
-            break;
-        }
-        //
-        break;
-    case 4:break;                             
-    default: break;
-    }
 }
 #endif

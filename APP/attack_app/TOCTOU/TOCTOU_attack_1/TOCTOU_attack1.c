@@ -29,7 +29,7 @@ void main(void) {
         }
     }
     P1OUT |= BIT0; // Red light
-    callSendXor();
+    cada_exit();
     while(1);
     return;
 }

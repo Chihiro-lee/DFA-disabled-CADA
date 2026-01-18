@@ -80,6 +80,6 @@ void main(void) {
     }
     //register unsigned int stop = TA0R; // Stop timer
     P1OUT |= BIT0; // Red light
-    callSendXor();
+    cada_exit();
     return;
 }

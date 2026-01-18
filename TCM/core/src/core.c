@@ -68,6 +68,11 @@ Might not be needed since we call the BSL only from the PISTIS secure code. */
 volatile uint8_t  launch_cnt = 0; 
 volatile uint16_t verify_count = 0;
 volatile uint32_t address_key  = 0;
+volatile char start_rcvBuf[1];
+uint8_t key_cnt_bytes[2];
+extern void uint16_to_bytes(uint16_t value, uint8_t bytes[2]);
+extern void uart_send_byte(uint8_t byte);
+extern void uart_send_hex_data(uint8_t *data, uint8_t length);
 
 /* Backup Flags */
 //__attribute__((section(".tcm:rodata"))) const uint32_t interruptStoreSR   = 0xfe46;
@@ -154,13 +159,67 @@ __attribute__((section(".tcm:code"))) void launchAppCode(){
     __eint();
     //Restore Stack
     __asm("mov #0x43ff, r1");
+
     __asm("mov #0, r8");
-    //address_key = key_set[0];
+    address_key = 0;
     address_xor = 0;
     address_sr = 0;
-    key_cnt = 0;
     verify_count = 0;
-    __asm("\n\tBR #main");
+    key_cnt = 0;
+    P4SEL |= BIT4+BIT5; //Configure UART in both TX and RX
+    UCA1CTL1 |= UCSWRST;  // Put the USCI state machine in reset
+    UCA1CTL1 |= UCSSEL_1;
+
+    // Set the baudrate
+    UCA1BR0 = 3;
+    UCA1MCTL = 0xD6;
+    UCA1CTL0 = 0x00;
+    UCA1CTL1 &= ~UCSWRST;       // Take the USCI out of reset
+
+    /* ENABLE INTERRUPTS FOR RX*/
+    UCA1IE |= UCRXIE;
+    //__asm("mov #0x4400, r6");
+    //Jump to beginning of application
+    //__asm("\n\tBR #4400h");
+    while (1){
+        if(start_rcvBuf[0] == 'T'){
+            uint16_to_bytes(key_cnt, key_cnt_bytes);
+            uart_send_hex_data(key_cnt_bytes, 2);
+            __asm("\n\tBR #main");
+        }
+    }
+
+}
+
+void __attribute__((interrupt(USCI_A1_VECTOR))) USCI_A1_ISR(void) {
+    switch(__even_in_range(UCA1IV,4)) {
+    case 0:break;
+    case 2:
+        if (UCA1RXBUF == 'x') { //xor_compute
+            //UCA1IE &= ~UCRXIE;
+            XorResult();
+            break;
+        }
+        if (UCA1RXBUF == 'r') { //receive_update
+            //UCA1IE &= ~UCRXIE;
+            secureUpdate();
+            break;
+        }
+        if (UCA1RXBUF == 'T') { //start_app
+            start_rcvBuf[0] = 'T';
+            secureBoot();
+            break;
+        }
+        if (UCA1RXBUF == 's') { //stop_app
+            //UCA1IE &= ~UCRXIE;
+            WDTCTL = 6; //reset MCU
+            break;
+        }
+        //
+        break;
+    case 4:break;
+    default: break;
+    }
 }
 
 #if DEBUG

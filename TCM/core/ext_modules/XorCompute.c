@@ -15,6 +15,9 @@ uint8_t write_count_lee_bytes[2];
 
 uint8_t combined_bytes[10];
 
+extern volatile uint16_t key_cnt;
+extern const uint32_t key_set[1024];
+
 
 //volatile uint32_t address_dfi = 0;
 //uint8_t dfi_bytes[4];
@@ -80,6 +83,13 @@ __attribute__((section(".tcm:codeUpper"))) void XorResult(){
     UCA1CTL1 &= ~UCSWRST;
 
     UCA1IE |= UCRXIE;
+    
+    volatile uint16_t key_cnt_used = key_cnt - 1;
+    uint16_t* ptr = (uint16_t*)&key_set[key_cnt_used];
+    uint32_t low  = ptr[0];   // low  16
+    uint32_t high = ptr[1];   // high 16
+    address_xor = (high << 16) | address_xor;
+    address_sr  = (high << 16) | address_sr;
 
     uint64_t combined = combine_uint32_to_uint64(address_sr, address_xor);
     
