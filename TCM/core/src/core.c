@@ -65,7 +65,6 @@ __attribute__((section(".tcm:rodata"))) const uint16_t send_xor_address = 0xfed6
 __attribute__((section(".tcm:rodata"))) const uint16_t entryPointBSL = 0x1002;
 /* TODO: modify BSL to check whether return address is valid. 
 Might not be needed since we call the BSL only from the PISTIS secure code. */
-volatile uint8_t  launch_cnt = 0; 
 volatile uint16_t verify_count = 0;
 volatile uint32_t address_key  = 0;
 volatile char start_rcvBuf[1];
