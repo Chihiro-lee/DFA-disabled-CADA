@@ -22,23 +22,23 @@ Following, there is a list of instructions and broad guidelines on how to compil
             - `virt_fun_withoutMeasurement.s`: version without Measurement.
             - `protected_isr.s`: assembly file containing the protected Interrupt Service Routines for the secure interrupt management.
             - `secureContextSwitch.c|.h`: source files for the secure context switch operations which allow the backup and restoration of the RAM, or any other hook operation during a safe context switch.
-            - `RAhook.h`: header file needed by the application (needs to be included in the source files with the '#include' directive) in order to call API of DFA-disabled CADA and to setup for receiving challenges. This file get automatically copied to the `app/src/` directory of the application.
+            - `RAhook.h`: header file needed by the application (needs to be included in the source files with the '#include' directive) in order to setup for receiving challenges and a function notifying Vrf when app is stopped. This file get automatically copied to the `app/src/` directory of the application.
         - `ext_modules/`: folder containing the source files of the various extensions. These files are copied in the `core/src/` folder by the makefile if specified.
+            - `KeyGen.c|.h`: source file for the address-key generatation used in call\ret trampoline functions.
             - `secureUpdate.c|.h`: source file for the secure update over serial communication. It is usually used in Measurement stage.
-            - `secureUpdate_withoutMeasurement.c|.h`: version without Measurement.
             - `XorCompute.c|.h`: source files for the Xor computation to collect control flow evidence.
             
         - `Makefile.include`: makefile to be included, containing some directives for the compilation of the TCM by the main Makefile
 - `toolchain/`: folder containing all of the scripts required by the makefile and the deployment process
     - `linkerScript.ld`: modified linker scripts containing the directives for the linker when compiling ONLY the application. Used exclusively by the Makefile.
     - `linkerScriptWithCore.ld`: modified linker scripts containing the directives for the linker when compiling both the application and the TCM. Used exclusively by the Makefile.
-    - `linkerScriptWithCore_withMeasurement.ld`: version without Measurement.
     - `loadProgram.py`: python script used to load the program onto the MCU via UART interface (serial port), in compliance with the DFA-disabled CADA secure update protocol.
     - `metadata.py`: python script in charge of adding the required metadata to the output file. Used exclusively by the Makefile.
     - `modifier.py`: python script in charge of replacing unsafe instructions. Used exclusively by the Makefile.
     - `postprocessor.py`: python script in charge of rejecting the application in case of unsafe instructions (compile-time). Used exclusively by Makefile.
-    - `ReceiveData.py`: python script in charge of receiving the measurement result from Prv. 
-    - `database_verify.py`: python script to verify the measurement result. Checking whether the result from Prv are matching with the Vrf local database.
+    - `ReceiveData.py`: python script in charge of receiving the measurement result/runtime evidence from Prv. 
+    - `Send.py`: python script in charge of sending challenge from Vrf to Prv.
+    - `database_verify.py`: python script to verify the measurement result with runtime evidence. Checking whether the evidence from Prv are matching with the Vrf local database. please use `python3 database_verify.py -h` for more details.
     - `gccLibraries/`: contains all of the statically linked libraries used by GCC and adapted to our toolchain (insertion of NOP slides and reserved registers). The `*.small` files inside refer to libraries using ret and call instead of reta and calla.
         - `libcrt.a`: statically linked library of gcc, compiled from the gcc source folder with the instrumented file `newlib/libgloss/msp430/crt0.S|crt_bss.S` which generates the compiled file `msp430-elf/large/full-memory-range/libgloss/msp430/libcrt.a`. The new file must be placed in `compilerGCCRoot/msp430-elf/lib/large/full-memory-range`. **crt0_movedata** and **crt0_init_bss** have been instrumented (adding the NOP slides). Others, such as call_main and call_exit are not but we should not need them.
         - `libgcc.a`: statically linked library compiled with a modified makefile (to prevent use of reserved registers '*-ffixed-r4 -ffixed-r5 -ffixed-r6*') `sourceGCC/gcc/libgcc/Makefile.in` yielding the file `build/gcc/msp430-elf/large/full-memory-range/libgcc/libgcc.a` to be placed in `compilerGCCRoot/lib/gcc/msp430-elf/9.2.0/large/full-memory-range`
@@ -58,8 +58,8 @@ Following, there is a list of instructions and broad guidelines on how to compil
             - `getGraph.py`: script to generate graphs for the power measures obtained with the above script.     
     - `compiler/`: contains the various compilers used by DFA-disabled CADA, with some compilation libraries and some backups.
         - `include_gcc/`: contains some of the includes files required by the compiler and provided by TI.
-        - `msp430-gcc-9.2.0.50_linux_instrumented/`: contains the instrumented GCC compiler used by DFA-disabled CADA.
-        - `msp430-gcc-9.2.0.50_linux64_original/`: contains the origin GCC compiler used by DFA-disabled CADA.
+        - `msp430-gcc-9.2.0.50_linux_instrumented/`: contains the instrumented GCC compiler used by DFA-disabled CADA. It needs to be unzip from our release file Instrumented_compiler.tar.gz
+        - `msp430-gcc-9.2.0.50_linux64_original/`: contains the origin GCC compiler used by DFA-disabled CADA. It needs to be unzip from our release file Original_compiler.tar.xz
         
 - `App/`: folder containing all of the test applications used during the evaluation of the proposed DFA-disabled CADA implementation.
     - `ACFA_modified_app/`: instrumented and correctly working
@@ -85,7 +85,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
         - `8bit2dimMatrix/`: instrumented and correctly working.
         - `16bit2dimMatrix/`: instrumented and correctly working.
         - `DMA/`: instrumented and correctly working.
-        
+- `clang_app/`: folder containing all of the test applications' `.bc` form used during the `Collecting input set of untrusted application` step. 
 
 
 ## Pre requisites
@@ -94,9 +94,12 @@ Following, there is a list of instructions and broad guidelines on how to compil
 - MSP430F5529 board with USB cable (we use a MSP-EXP430F5529LP)
 - Code Composer Studio with msp430 libraries [official link](https://www.ti.com/tool/CCSTUDIO)
 - KLEE for DFA-disabled CADA input set symbolic exection
+- Clang 13+ for compiling application to `.bc` file 
 - (optional) MSP430 debugger (e.g. MSP430F5529Launchpad version) [board link](https://www.ti.com/tool/MSP-EXP430F5529LP)
 - (optional) Java for the execution of powerConsumption measurement scripts.
 
+## Collecting input set of untrusted application
+In order to collect input set of untrusted application, please `cd clang_app` and use `clang-13 -emit-llvm -c -g your_program.c -o your_program.bc` and `klee your_program.bc` for getting the input set. The result will be found in `klee-last/` and use `ktest-tool klee-last/test00000*.ktest` to check the input set. 
 
 ## Loading DFA-disabled CADA TCM (with the default untrusted application)
 In order to secure the microcontroller, the TCM (i.e. the root of trust for our architecture) needs to be loaded before any other program. The folder `TCM/` contains all of the required files for the compilation of DFA-disabled CADA TCM. Although it is possible to also load an untrusted application right away, to be loaded with the TCM, currently the toolchain does not fully support it. The first initialisation should be perfomed with the default application. 
@@ -115,24 +118,24 @@ If you see any other combination of LED check section "LED Signals" for debuggin
 ## Measurement
 In order to get Vrf local database, The following steps must be performed:
 - Change the version of `virt_fun.s` to Mearsurement version. In `TCM/core` folder, modify the correct version of each module to be loaded into the TCM in `Makefile.include` file.
-- Generate the secure deployable image of the TCM using the `make` command from inside the `TCM/` folder. This will generate a `deployable.out` binary.
-- Under `toolchain/` path, execute the `python3 ReceiveData.py` command. This comman will open serial port and wait for coming data from Prv.
+- Use input set in `Collecting input set of untrusted application` step and Generate the secure deployable image of the TCM using the `make` command from inside the `TCM/` folder. This will generate a `deployable.out` binary.
 - Load the `TCM/deployable.out` image on the device, e.g. using Code Composer Studio 'load' function. 
+- Under `toolchain/` path, execute the `python3 Send.py` command. This comman will open serial port and notify Prv to start application's execution. And then use `python3 ReceiveData.py`, this will open serial port and wait for coming data from Prv.
 - After receiving data from Prv, the file `database.txt` wili be created in `toolchain/` folder, this file contains the measurement result of Prv.
 
 ## Runtime evidence collection
 In order to get Prv runtime evidence, The following steps must be performed:
 - Change the version of `virt_fun.s` to runtime version. In `TCM/core` folder, modify the correct version of each module to be loaded into the TCM in `Makefile.include` file.
 - Generate the secure deployable image of the TCM using the `make` command from inside the `TCM/` folder. This will generate a `deployable.out` binary.
-- Under `toolchain/` path, execute the `python3 Send.py` command. This command will open serial port and call API for sending evidence we want to Vrf(The default content of file will send Xor Compute Result to Vrf). 
-- Under `toolchain/` path, execute the `python3 ReceiveData.py` command. This command will open serial port and wait for coming data from Prv.
 - Load the `TCM/deployable.out` image on the device, e.g. using Code Composer Studio 'load' function. 
-- After receiving data from Prv, the file `database.txt` wili be created in `toolchain/` folder, this file contains the runtime evidence of Prv.
+- Under `toolchain/` path, execute the `python3 Send.py` command. This comman will open serial port and notify Prv to start application's execution.
+- Under `toolchain/` path, modify the `Send.py` and choose one challenge to send.(more challenge details will be found in this script) After that, execute the `python3 Send.py` command. This command will open serial port and call API for sending evidence we want to Vrf(The default content of file will notify Prv to start appliaction's execution). 
+- Under `toolchain/` path, execute the `python3 ReceiveData.py` command. This command will open serial port and wait for coming data from Prv.
+- After receiving data from Prv, the file `data.txt` wili be created in `toolchain/` folder, this file contains the runtime evidence of Prv.
 
 ## Verify
 In order to Verify Prv runtime evidence, The following steps must be performed:
-- Under `toolchain/` path, execute the `python3 database_verify.py` command. This command will ask for two files to get start to verify. If you have finished **Measurement** and **Runtime evidence collection**, please give two files you got to this script and wait for matching result.
-- If Prv's measurement result is not matched with runtime evidence, this script will send command to serial port to make the MCU reset.
+- Under `toolchain/` path, execute the `python3 database_verify.py` command. This command will ask for two files to get start to verify. If you have finished **Measurement** and **Runtime evidence collection**, please give two files you got to this script and wait for matching result. More detalis please use `python3 database_verify.py -h` to check.
 
 ## Applications updates / Remote deployments
 ### Compiling the update/application 
