@@ -107,6 +107,7 @@ extern volatile uint32_t address_key;
 extern volatile uint32_t address_xor;
 extern volatile uint32_t address_sr;
 extern volatile uint16_t verify_count;
+extern volatile uint64_t r6_value;
 
 extern const uint32_t key_set[1024];
 extern volatile uint16_t key_cnt;

@@ -98,6 +98,13 @@ Following, there is a list of instructions and broad guidelines on how to compil
 - (optional) MSP430 debugger (e.g. MSP430F5529Launchpad version) [board link](https://www.ti.com/tool/MSP-EXP430F5529LP)
 - (optional) Java for the execution of powerConsumption measurement scripts.
 
+## Original APP
+In order to generate original application's unmodified binary, please copy `.c` file to a new build folder and execute the following commands in sequence:
+`path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -c -mmcu=msp430f5529 -mhwmult=f5series -I"../toolchain/compiler/include_gcc" -I"." -I"path_to_original_gcc/msp430-elf/include" -O3 -w -mlarge -mcode-region=none -mdata-region=none -ffixed-R4 -ffixed-R5 -ffixed-R6 -ffixed-R8 -Wl,--gc-sections -Wl,--no-relax -Wl,--disable-sec-transformation -S -ffunction-sections -o"*.s" "*.c"`(in this step please replace `*.c` and `*.s` with your app)
+`path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -c -mmcu=msp430f5529 -mhwmult=f5series -I"../toolchain/compiler/include_gcc" -I"." -I"path_to_original_gcc/msp430-elf/include" -O3 -w -mlarge -mcode-region=none -mdata-region=none -ffixed-R4 -ffixed-R5 -ffixed-R6 -ffixed-R8 -Wl,--gc-sections -Wl,--no-relax -Wl,--disable-sec-transformation -ffunction-sections -o"*.o" "*.s"`(in this step please replace `*.s` and `*.o` with your app)
+`path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -mhwmult=f5series -mmcu=msp430f5529 -O3 -w -mcode-region=none -mdata-region=none -mlarge -Wl,-Map,"deployable.map" -Wl,--gc-sections -L"../toolchain/compiler/include_gcc" -Wl,--no-relax -Wl,--disable-sec-transformation  -T"../toolchain/compiler/include_gcc/msp430f5529.ld" -Wl,--start-group -lgcc -lc -Wl,--end-group -o"deployable.out" *.o -Wl,--whole-archive `
+if you don't want to use these commands to compile original binary, please use Code Composer Studio(ccs) to do it, and ensure that the compilation options are consistent with the above commands. For the use of Code Composer Studio(ccs), please refer to the official website of TI.[official link](https://www.ti.com/tool/CCSTUDIO)
+
 ## Collecting input set of untrusted application
 In order to collect input set of untrusted application, please `cd clang_app` and use `clang-13 -emit-llvm -c -g your_program.c -o your_program.bc` and `klee your_program.bc` for getting the input set. The result will be found in `klee-last/` and use `ktest-tool klee-last/test00000*.ktest` to check the input set. 
 
@@ -136,6 +143,17 @@ In order to get Prv runtime evidence, The following steps must be performed:
 ## Verify
 In order to Verify Prv runtime evidence, The following steps must be performed:
 - Under `toolchain/` path, execute the `python3 database_verify.py` command. This command will ask for two files to get start to verify. If you have finished **Measurement** and **Runtime evidence collection**, please give two files you got to this script and wait for matching result. More detalis please use `python3 database_verify.py -h` to check.
+
+## Attestation with hash function
+We also provide hash function to assist Control flow attestation(its implementation is under `TCM/core/ext_modules/xxhash3_msp430.c|.h` and `TCM/core/src/virt_fun_hash.s`), if you wanna use hash function instead of Xor compute, please carry out the following steps:
+- Modify the components in `TCM/core/Makefile.include`
+- In `TCM/` folder, use command `make` to get the map file 
+- Modify the various `virt_fun` addresses in `core.h` and `core.c` with map file 
+- Modify the address of `virt_fun` in the `toolchain/linkerScriptWithCore.ld` file with map file 
+- Modify the address of `virt_fun` in the `toolchain/modifier.py` file with map file 
+- Modify the address of API in `TCM/core/src/RAhook.h` with map file 
+- Modify the address of API check address in `toolchain/postprocessor.py` file with map file 
+- Finally In `TCM/` folder, use command `make` to get the bianry of use Hash function and re-deploy this TCM binary with ccs on MSP430F5529LP.
 
 ## Applications updates / Remote deployments
 ### Compiling the update/application 

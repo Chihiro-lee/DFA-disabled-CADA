@@ -9,10 +9,6 @@ if not ser.is_open:
 def send_T():
     ser.write(b'T')  #  'T'
     print("Sent 'T' to trigger APP start")
-
-def send_c():
-    ser.write(b'c')  #  'c'
-    print("Sent 's' to trigger count send")
     
 def send_x():
     ser.write(b'x')  #  'x'
@@ -22,13 +18,12 @@ def send_r():
     ser.write(b'r')  #  'r'
     print("Sent 'r' to trigger update")
 
-def send_v():
-    ser.write(b'v')  #  'v'
-    print("Sent 'v' to trigger update")
+def send_s():
+    ser.write(b's')  #  's'
+    print("Sent 's' to stop app")
 
 send_T()    
-#send_c()
 #send_x()
 #send_r()
-#send_v()
+#send_s()
 ser.close()             # close port

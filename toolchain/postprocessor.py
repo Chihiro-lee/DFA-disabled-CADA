@@ -21,8 +21,7 @@ if sys.argv[1] == "1":
     logging.basicConfig(stream=sys.stderr, level=logging.DEBUG)
 else:
     logging.basicConfig(stream=sys.stderr, level=logging.ERROR)
-
-
+    
 reject = 0
 
 ### The following address must be synchronised with the linker script.
