@@ -103,6 +103,8 @@ In order to generate original application's unmodified binary, please copy `.c` 
 - `path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -c -mmcu=msp430f5529 -mhwmult=f5series -I"../toolchain/compiler/include_gcc" -I"." -I"path_to_original_gcc/msp430-elf/include" -O3 -w -mlarge -mcode-region=none -mdata-region=none -ffixed-R4 -ffixed-R5 -ffixed-R6 -ffixed-R8 -Wl,--gc-sections -Wl,--no-relax -Wl,--disable-sec-transformation -S -ffunction-sections -o"*.s" "*.c"`(in this step please replace `*.c` and `*.s` with your app)
 - `path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -c -mmcu=msp430f5529 -mhwmult=f5series -I"../toolchain/compiler/include_gcc" -I"." -I"path_to_original_gcc/msp430-elf/include" -O3 -w -mlarge -mcode-region=none -mdata-region=none -ffixed-R4 -ffixed-R5 -ffixed-R6 -ffixed-R8 -Wl,--gc-sections -Wl,--no-relax -Wl,--disable-sec-transformation -ffunction-sections -o"*.o" "*.s"`(in this step please replace `*.s` and `*.o` with your app)
 - `path_to_original_gcc/bin/msp430-elf-gcc-9.2.0 -mhwmult=f5series -mmcu=msp430f5529 -O3 -w -mcode-region=none -mdata-region=none -mlarge -Wl,-Map,"deployable.map" -Wl,--gc-sections -L"../toolchain/compiler/include_gcc" -Wl,--no-relax -Wl,--disable-sec-transformation  -T"../toolchain/compiler/include_gcc/msp430f5529.ld" -Wl,--start-group -lgcc -lc -Wl,--end-group -o"deployable.out" *.o -Wl,--whole-archive `
+
+
 if you don't want to use these commands to compile original binary, please use Code Composer Studio(ccs) to do it, and ensure that the compilation options are consistent with the above commands. For the use of Code Composer Studio(ccs), please refer to the official website of TI.[official link](https://www.ti.com/tool/CCSTUDIO)
 
 ## Collecting input set of untrusted application
@@ -119,6 +121,8 @@ The following steps must be performed:
     2. The red LED turns on for verification (a few seconds)
     3. The green LED turns on --> ready for incoming updates
 - You can also reset the board to start the verification from the beginning.
+
+
 If you see any other combination of LED check section "LED Signals" for debugging.
 
 
