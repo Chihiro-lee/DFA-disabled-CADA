@@ -27,6 +27,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
             - `KeyGen.c|.h`: source file for the address-key generatation used in call\ret trampoline functions.
             - `secureUpdate.c|.h`: source file for the secure update over serial communication. It is usually used in Measurement stage.
             - `XorCompute.c|.h`: source files for the Xor computation to collect control flow evidence.
+            - `sha256_msp430.c|.h`: source files for the hash computation to collect control flow evidence.
             
         - `Makefile.include`: makefile to be included, containing some directives for the compilation of the TCM by the main Makefile
 - `toolchain/`: folder containing all of the scripts required by the makefile and the deployment process
@@ -149,7 +150,7 @@ In order to Verify Prv runtime evidence, The following steps must be performed:
 - Under `toolchain/` path, execute the `python3 database_verify.py` command. This command will ask for two files to get start to verify. If you have finished **Measurement** and **Runtime evidence collection**, please give two files you got to this script and wait for matching result. More detalis please use `python3 database_verify.py -h` to check.
 
 ## Attestation with hash function
-We also provide hash function to assist Control flow attestation(its implementation is under `TCM/core/ext_modules/xxhash3_msp430.c|.h` and `TCM/core/src/virt_fun_hash.s`), if you wanna use hash function instead of Xor compute, please carry out the following steps:
+We also provide hash function to assist Control flow attestation(its implementation is under `TCM/core/ext_modules/sha256_msp430.c|.h` and `TCM/core/src/virt_fun_hash.s`), if you wanna use hash function instead of Xor compute, please carry out the following steps:
 - Modify the components in `TCM/core/Makefile.include`
 - In `TCM/` folder, use command `make` to get the map file 
 - Modify the various `virt_fun` addresses in `core.h` and `core.c` with map file 

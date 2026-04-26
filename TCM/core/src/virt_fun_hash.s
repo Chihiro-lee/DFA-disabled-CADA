@@ -27,6 +27,10 @@
 safe_br_fun:
     DINT                    ; Disable interrupts
     NOP                     ; Required by DINT
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #0x4303, @R6        ; NOP Check 1
     JNE .stop               ; Reset if NOP not there
     INCD R6                 ; Check next word
@@ -42,6 +46,10 @@ safe_br_fun:
 safe_bra_fun:
     DINT
     NOP
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #0x4303, @R6
     JNE .stop
     INCD R6
@@ -57,11 +65,15 @@ safe_bra_fun:
 safe_call_fun:
     DINT
     NOP
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOVA R6, &tmp_r6
     MOVA R5, &tmp_r5
     MOVA R6, &r6_value
-    CALLA #xxhash3_compute
+    CALLA #sha256_compute
     MOVA &tmp_r4, R4
     MOVA &tmp_r5, R5
     MOVA &tmp_r6, R6
@@ -75,11 +87,15 @@ safe_call_fun:
 safe_calla_fun:
     DINT
     NOP
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOVA R6, &tmp_r6
     MOVA R5, &tmp_r5
     MOVA R6, &r6_value
-    CALLA #xxhash3_compute
+    CALLA #sha256_compute
     MOVA &tmp_r4, R4
     MOVA &tmp_r5, R5
     MOVA &tmp_r6, R6
@@ -93,10 +109,14 @@ safe_calla_fun:
 safe_ret_fun:
     DINT
     NOP
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOV @SP, R6             ; Move the SP to the R6 register (our dstReg)
     MOVA R6, &r6_value
-    CALLA #xxhash3_compute
+    CALLA #sha256_compute
     MOVA &tmp_r4, R4
     MOV R4, SR
     RET                     ; It is safe! Return
@@ -137,10 +157,14 @@ safe_reti_fun:
 safe_reta_fun:
     DINT
     NOP
+    ;CMPA #0xc3ff+1, R6      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x4400, R6        //Boundary check
+    ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOVA @SP, R6
     MOVA R6, &r6_value
-    CALLA #xxhash3_compute
+    CALLA #sha256_compute
     MOVA &tmp_r4, R4
     MOV R4, SR
     RETA
@@ -154,6 +178,10 @@ safe_reta_fun:
 write_mov_fun:
     DINT                    ; disable interrupts
     NOP                     ; NOP required by DINT
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6          ; Check if target is memory controller
     JEQ .stop               ; If so reset
     MOV R5, @R6             ; Perform MOV
@@ -168,6 +196,10 @@ write_mov_fun:
 write_movx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     MOVX R5, @R6
@@ -182,6 +214,10 @@ write_movx_fun:
 write_xor_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     XOR R5, @R6
@@ -196,6 +232,10 @@ write_xor_fun:
 write_xorx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     XORX R5, @R6
@@ -210,6 +250,10 @@ write_xorx_fun:
 write_add_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     ADD R5, @R6
@@ -224,6 +268,10 @@ write_add_fun:
 write_addx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     ADDX R5, @R6
@@ -238,6 +286,10 @@ write_addx_fun:
 write_addc_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     ADDC R5, @R6
@@ -252,6 +304,10 @@ write_addc_fun:
 write_addcx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     ADDCX R5, @R6
@@ -266,6 +322,10 @@ write_addcx_fun:
 write_dadd_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     DADD R5, @R6
@@ -280,6 +340,10 @@ write_dadd_fun:
 write_daddx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     DADDX R5, @R6
@@ -294,6 +358,10 @@ write_daddx_fun:
 write_sub_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     SUB R5, @R6
@@ -308,6 +376,10 @@ write_sub_fun:
 write_subx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     SUBX R5, @R6
@@ -322,6 +394,10 @@ write_subx_fun:
 write_subc_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMP #FCTL3, R6
     JEQ .stop
     SUBC R5, @R6
@@ -336,6 +412,10 @@ write_subc_fun:
 write_subcx_fun:
     DINT
     NOP
+    ;CMPA #0x43ff+1, R5      //Boundary check
+    ;JHS .stop               //Reset if invalid
+    ;CMPA #0x2c00, R5        //Boundary check
+    ;JL  .stop               //Reset if invalid
     CMPA #FCTL3, R6
     JEQ .stop
     SUBCX R5, @R6

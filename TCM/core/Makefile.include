@@ -21,7 +21,7 @@ CORE_OBJS += $(COREOBJS_DIR)/protected_isr.o
 CORE_OBJS += $(COREOBJS_DIR)/secureContextSwitch.o
 CORE_OBJS += $(COREOBJS_DIR)/XorCompute.o
 CORE_OBJS += $(COREOBJS_DIR)/KeyGen.o
-#CORE_OBJS += $(COREOBJS_DIR)/xxhash3_msp430.o
+#CORE_OBJS += $(COREOBJS_DIR)/sha256_msp430.o
 
 
 # Create objects files without invoking the linker
