@@ -342,7 +342,7 @@ for f in sys.argv[2:]:
         ######  BR + BRA checks #######
         
         elif(match := staticBr.search(line)):
-            if(match.group(2) != "0xfed2" and match.group(2) != "0xfed6" and not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits           
+            if(match.group(2) != "0xfe9a" and match.group(2) != "0xfe9e" and not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits           
                 #Either jump to forbidden area or read from bootloader
                 print("Violating memory isolation with a BR/BRA #{}: '{}'".format(cnt,match.group(0)))
                 logging.debug("Violating memory isolation with a BR/BRA #{}: '{}'".format(cnt,match.group(0)))

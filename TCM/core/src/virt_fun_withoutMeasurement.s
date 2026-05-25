@@ -74,16 +74,11 @@ safe_call_fun:
     CALLA #KeyGen
     MOVA &address_key, R5
     XORX R6, R5
+    MOVA &address_xor, R6
+    XORX R6, R5
     MOVA R5, &address_xor
-    MOVA &address_key, R5
-    XORX R4, R5
-    MOVA R5, &address_sr
-    MOV &verify_count, R5
-    INC R5
-    MOV R5, &verify_count
-    MOVA &tmp_r5, R5
     MOV R8, &write_count_lee
-    ;CALLA #XorResult
+    ;CALLA #XorResult1
     NOP
     NOP
     MOVA &tmp_r4, R4 
@@ -108,16 +103,11 @@ safe_calla_fun:
     CALLA #KeyGen
     MOVA &address_key, R5
     XORX R6, R5
+    MOVA &address_xor, R6
+    XORX R6, R5
     MOVA R5, &address_xor
-    MOVA &address_key, R5
-    XORX R4, R5
-    MOVA R5, &address_sr
-    MOV &verify_count, R5
-    INC R5
-    MOV R5, &verify_count
-    MOVA &tmp_r5, R5
     MOV R8, &write_count_lee
-    ;CALLA #XorResult
+    ;CALLA #XorResult1
     NOP
     NOP
     MOVA &tmp_r4, R4 
@@ -138,23 +128,20 @@ safe_ret_fun:
     ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOV @SP, R6             ; Move the SP to the R6 register (our dstReg)
+    MOVA R6, &tmp_r6
     MOVA R5, &tmp_r5
     CALLA #KeyGen
     MOVA &address_key, R5
     XORX R6, R5
+    MOVA &address_xor, R6
+    XORX R6, R5
     MOVA R5, &address_xor
-    MOVA &address_key, R5
-    XORX R4, R5
-    MOVA R5, &address_sr
-    MOV &verify_count, R5
-    INC R5
-    MOV R5, &verify_count
-    MOVA &tmp_r5, R5
     MOV R8, &write_count_lee
-    ;CALLA #XorResult
+    ;CALLA #XorResult1
     NOP
     NOP
     MOVA &tmp_r4, R4
+    MOVA &tmp_r6, R6
     MOV R4, SR
     RET                     ; It is safe! Return
 
@@ -200,23 +187,20 @@ safe_reta_fun:
     ;JL  .stop               //Reset if invalid
     MOVA R4, &tmp_r4
     MOVA @SP, R6
+    MOVA R6, &tmp_r6
     MOVA R5, &tmp_r5
     CALLA #KeyGen
     MOVA &address_key, R5
     XORX R6, R5
+    MOVA &address_xor, R6
+    XORX R6, R5
     MOVA R5, &address_xor
-    MOVA &address_key, R5
-    XORX R4, R5
-    MOVA R5, &address_sr
-    MOV &verify_count, R5
-    INC R5
-    MOV R5, &verify_count
-    MOVA &tmp_r5, R5
-    MOV R8, &write_count_lee;
-    ;CALLA #XorResult
+    MOV R8, &write_count_lee
+    ;CALLA #XorResult1
     NOP
     NOP
     MOVA &tmp_r4, R4 
+    MOVA &tmp_r6, R6
     MOV R4, SR
     RETA
 
@@ -362,7 +346,7 @@ write_addcx_fun:
     CMPA #FCTL3, R6
     JEQ .stop
     ADDCX R5, @R6
-    INC R8
+    INC.W R8
     MOV R4, SR
     RET
 
@@ -481,13 +465,7 @@ write_subcx_fun:
     .global sendUpdate
     .type sendUpdate, @function
 sendUpdate:
-    BR #secureUpdate
-    
-;    .balign 2
-;    .global sendCount
-;    .type sendCount, @function
-;sendCount:
-;    BR #secureSend
+    BRA #secureUpdate
 
     .balign 2
     .global sendXor

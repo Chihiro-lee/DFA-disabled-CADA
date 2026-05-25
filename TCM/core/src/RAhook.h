@@ -3,7 +3,7 @@
 
 #include <msp430.h>
 
-#define callSendUpdate() ({asm("BR #0xfed2");})/*{asm("BR #0xfe3e");*/
+#define callSendUpdate() ({asm("BR #0xfe9a");})/*{asm("BR #0xfe3e");*/
 
 
 

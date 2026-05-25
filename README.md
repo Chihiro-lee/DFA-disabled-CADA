@@ -18,8 +18,10 @@ Following, there is a list of instructions and broad guidelines on how to compil
     - `core/`: folder containing all of the files required for the DFA-disabled CADA compilation.
         - `src/`: folder containing all of the source files, both '.c' and '.s' of DFA-disabled CADA.
             - `core.c|.h`: file containing the source code for the main DFA-disabled CADA functions. It is usually used in Measurement stage and Runtime evidence collection .
-            - `virt_fun.s`: assembly file containing the definitions of the various trampoline functions. It is usually used in Measurement stage.
-            - `virt_fun_withoutMeasurement.s`: version without Measurement.
+            - `virt_fun.s`: assembly file containing the definitions of the various trampoline functions. It is usually used in Measurement stage(Xor).
+            - `virt_fun_hash.s`: assembly file containing the definitions of the various trampoline functions. It is usually used in Measurement stage(Hash).
+            - `virt_fun_withoutMeasurement.s`: version without Xor Measurement.
+            - `virt_fun_hash_withoutMeasurement.s`: version without Hash Measurement
             - `protected_isr.s`: assembly file containing the protected Interrupt Service Routines for the secure interrupt management.
             - `secureContextSwitch.c|.h`: source files for the secure context switch operations which allow the backup and restoration of the RAM, or any other hook operation during a safe context switch.
             - `RAhook.h`: header file needed by the application (needs to be included in the source files with the '#include' directive) in order to setup for receiving challenges and a function notifying Vrf when app is stopped. This file get automatically copied to the `app/src/` directory of the application.
@@ -40,6 +42,7 @@ Following, there is a list of instructions and broad guidelines on how to compil
     - `ReceiveData.py`: python script in charge of receiving the measurement result/runtime evidence from Prv. 
     - `Send.py`: python script in charge of sending challenge from Vrf to Prv.
     - `database_verify.py`: python script to verify the measurement result with runtime evidence. Checking whether the evidence from Prv are matching with the Vrf local database. please use `python3 database_verify.py -h` for more details.
+    - `symbolic_exe/write_count_symbolic.py`: write count symbolic execution script to collect offline write count measurements. please use `python3 write_count_symbolic.py your_binary` to generate the outcome. More details can see in `write_count_symbolic.py` file.
     - `gccLibraries/`: contains all of the statically linked libraries used by GCC and adapted to our toolchain (insertion of NOP slides and reserved registers). The `*.small` files inside refer to libraries using ret and call instead of reta and calla.
         - `libcrt.a`: statically linked library of gcc, compiled from the gcc source folder with the instrumented file `newlib/libgloss/msp430/crt0.S|crt_bss.S` which generates the compiled file `msp430-elf/large/full-memory-range/libgloss/msp430/libcrt.a`. The new file must be placed in `compilerGCCRoot/msp430-elf/lib/large/full-memory-range`. **crt0_movedata** and **crt0_init_bss** have been instrumented (adding the NOP slides). Others, such as call_main and call_exit are not but we should not need them.
         - `libgcc.a`: statically linked library compiled with a modified makefile (to prevent use of reserved registers '*-ffixed-r4 -ffixed-r5 -ffixed-r6*') `sourceGCC/gcc/libgcc/Makefile.in` yielding the file `build/gcc/msp430-elf/large/full-memory-range/libgcc/libgcc.a` to be placed in `compilerGCCRoot/lib/gcc/msp430-elf/9.2.0/large/full-memory-range`
@@ -135,6 +138,8 @@ In order to get Vrf local database, The following steps must be performed:
 - Under `toolchain/` path, execute the `python3 Send.py` command. This comman will open serial port and notify Prv to start application's execution. And then use `python3 ReceiveData.py`, this will open serial port and wait for coming data from Prv.
 - After receiving data from Prv, the file `database.txt` wili be created in `toolchain/` folder, this file contains the measurement result of Prv.
 
+As for write count offline measurements, please use `python3 write_count_symbolic.py your_binary` to generate the outcome. More details can see in `write_count_symbolic.py` file. 
+
 ## Runtime evidence collection
 In order to get Prv runtime evidence, The following steps must be performed:
 - Change the version of `virt_fun.s` to runtime version. In `TCM/core` folder, modify the correct version of each module to be loaded into the TCM in `Makefile.include` file.
@@ -150,7 +155,7 @@ In order to Verify Prv runtime evidence, The following steps must be performed:
 - Under `toolchain/` path, execute the `python3 database_verify.py` command. This command will ask for two files to get start to verify. If you have finished **Measurement** and **Runtime evidence collection**, please give two files you got to this script and wait for matching result. More detalis please use `python3 database_verify.py -h` to check.
 
 ## Attestation with hash function
-We also provide hash function to assist Control flow attestation(its implementation is under `TCM/core/ext_modules/sha256_msp430.c|.h` and `TCM/core/src/virt_fun_hash.s`), if you wanna use hash function instead of Xor compute, please carry out the following steps:
+We also provide hash function to assist Control flow attestation(its implementation is under `TCM/core/ext_modules/sha256_msp430.c|.h` and `TCM/core/src/virt_fun_hash.s | virt_fun_hash_withoutMeasurement.s`), if you wanna use your custom-made hash function instead of Xor compute, please carry out the following steps:
 - Modify the components in `TCM/core/Makefile.include`
 - In `TCM/` folder, use command `make` to get the map file 
 - Modify the various `virt_fun` addresses in `core.h` and `core.c` with map file 
@@ -159,6 +164,8 @@ We also provide hash function to assist Control flow attestation(its implementat
 - Modify the address of API in `TCM/core/src/RAhook.h` with map file 
 - Modify the address of API check address in `toolchain/postprocessor.py` file with map file 
 - Finally In `TCM/` folder, use command `make` to get the bianry of use Hash function and re-deploy this TCM binary with ccs on MSP430F5529LP.
+
+In our repo, we only need to Modify the components in `TCM/core/Makefile.include` and In `TCM/` folder, use command `make` to get the bianry of use our Hash function and re-deploy this TCM binary with ccs on MSP430F5529LP.
 
 ## Applications updates / Remote deployments
 ### Compiling the update/application 

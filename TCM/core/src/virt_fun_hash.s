@@ -74,6 +74,16 @@ safe_call_fun:
     MOVA R5, &tmp_r5
     MOVA R6, &r6_value
     CALLA #sha256_compute
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     MOVA &tmp_r4, R4
     MOVA &tmp_r5, R5
     MOVA &tmp_r6, R6
@@ -96,6 +106,16 @@ safe_calla_fun:
     MOVA R5, &tmp_r5
     MOVA R6, &r6_value
     CALLA #sha256_compute
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     MOVA &tmp_r4, R4
     MOVA &tmp_r5, R5
     MOVA &tmp_r6, R6
@@ -117,6 +137,24 @@ safe_ret_fun:
     MOV @SP, R6             ; Move the SP to the R6 register (our dstReg)
     MOVA R6, &r6_value
     CALLA #sha256_compute
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     MOVA &tmp_r4, R4
     MOV R4, SR
     RET                     ; It is safe! Return
@@ -165,6 +203,24 @@ safe_reta_fun:
     MOVA @SP, R6
     MOVA R6, &r6_value
     CALLA #sha256_compute
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     MOVA &tmp_r4, R4
     MOV R4, SR
     RETA
@@ -311,7 +367,7 @@ write_addcx_fun:
     CMPA #FCTL3, R6
     JEQ .stop
     ADDCX R5, @R6
-    INC R8
+    INC.W R8
     MOV R4, SR
     RET
 
@@ -430,7 +486,7 @@ write_subcx_fun:
     .global sendUpdate
     .type sendUpdate, @function
 sendUpdate:
-    BR #secureUpdate
+    BRA #secureUpdate
 
     .balign 2
     .global sendXor
