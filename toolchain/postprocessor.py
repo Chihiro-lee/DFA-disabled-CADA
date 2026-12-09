@@ -342,9 +342,9 @@ for f in sys.argv[2:]:
         ######  BR + BRA checks #######
         
         elif(match := staticBr.search(line)):
-            if(match.group(2) != "0xfe9a" and match.group(2) != "0xfe9e" and not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits           
+            if(match.group(2).strip().lower() not in ("0xfe9a", "0xfe9e") and not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits           
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a BR/BRA #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a BR/BRA #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a BR/BRA #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -352,9 +352,9 @@ for f in sys.argv[2:]:
         ######  CALL + CALLA checks #######
         
         elif(match := staticCall.search(line)):
-            if(not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits
+            if(match.group(2).strip().lower() not in ("0xfe9a", "0xfe9e") and not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)): #BR won't allow more than 16 bits
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a CALL/CALLA #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a CALL/CALLA #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a CALL/CALLA #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -363,7 +363,7 @@ for f in sys.argv[2:]:
         elif(match := staticMovPc.search(line)):
             if(not checkAddress(match.group(3),bottomInstructionMemory,topInstructionMemory,16)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOV #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOV #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOV #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -372,7 +372,7 @@ for f in sys.argv[2:]:
         elif(match := staticMovBPc.search(line)):
             if(not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,8)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOV.B #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOV.B #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOV.B #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -381,7 +381,7 @@ for f in sys.argv[2:]:
         elif(match := staticMovaPc.search(line)):
             if(not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOVA #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOVA #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOVA #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -390,7 +390,7 @@ for f in sys.argv[2:]:
         elif(match := staticMovxPc.search(line)):
             if(not checkAddress(match.group(3),bottomInstructionMemory,topInstructionMemory,16)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOVX #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOVX #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOVX #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -399,7 +399,7 @@ for f in sys.argv[2:]:
         elif(match := staticMovxBPc.search(line)):
             if(not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,8)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOVX.B #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOVX.B #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOVX.B #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
@@ -408,14 +408,14 @@ for f in sys.argv[2:]:
         elif(match := staticMovxAPc.search(line)):
             if(not checkAddress(match.group(2),bottomInstructionMemory,topInstructionMemory,20)):
                 #Either jump to forbidden area or read from bootloader
-                print("Violating memory isolation with a MOVX.A #{}: '{}'".format(cnt,match.group(0)))
+                print("Violating memory isolation with a MOVX.A #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
                 logging.debug("Violating memory isolation with a MOVX.A #{}: '{}'".format(cnt,match.group(0)))
                 reject = 1
                 break
 
         
         elif(match := unlockMemory.search(line)):
-            print("Unlocking the FLASH controller  #{}: '{}'".format(cnt,match.group(0)))
+            print("Unlocking the FLASH controller  #{}: '{}'".format(cnt,match.group(0)), file=sys.stderr)
             logging.debug("Unlocking the FLASH controller  #{}: '{}'".format(cnt,match.group(0)))
             reject = 1
             break

@@ -20,7 +20,7 @@ flashTopAdd = 0x243ff
 flashBotAdd = 0x4400
 
 ##### COMMON PATTERNS #####
-label = "((-|\+)?\s*(?!(\s*R(1[0-5]|[0-9])|PC|SR|SP))(\.?\w(\w|\.)*))"
+label = r"((-|\+)?\s*(?!\s*(R(1[0-5]|[0-9])|PC|SR|SP)\b)(\.?\w(\w|\.)*))"
 address = "((-|\+)?\s*(0x[\da-f]+|[\da-f]+h|\d+))"
 mathOp = "(\s*((-|\+)\s*(0x[\da-f]+|[\da-f]+h|\d+)))*" #operands can be incremented and drecremented!
 
@@ -30,11 +30,11 @@ mathOp = "(\s*((-|\+)\s*(0x[\da-f]+|[\da-f]+h|\d+)))*" #operands can be incremen
 regMode = "(R(1[0-5]|[0-9])|PC|SR|SP)" 
 
 offsetPart_IndexMode="(({}|{}){})".format(address,label,mathOp) 
-registerPart_IndexMode="(R(1[0-5]|[13-9]))"
+registerPart_IndexMode="(R(1[0-5]|[13-9])|SP)"
 indexMode = "(\s?{}\s*\(\s*{}\s*\))".format(offsetPart_IndexMode,registerPart_IndexMode) 
 
-registerPart_IndrectMode="(R\d\d?)"
-indirectMode = "(@\s*{}?\+?)".format(registerPart_IndrectMode)
+registerPart_IndrectMode="(R(1[0-5]|[0-9])|SP|PC|SR)"
+indirectMode = "(@\s*{}\+?)".format(registerPart_IndrectMode)
 
 offsetPart_SymbolicMode="(({}|{}){})".format(address,label,mathOp) 
 symbolicMode= "({}(\s*\((R0|PC)\))?)".format(offsetPart_SymbolicMode)
@@ -60,45 +60,45 @@ plusZeroMode = "({}|{})".format(regMode,indirectMode)
 
 #############################  EXECUTION CONTROL  #####################
 # Replace unsafe instructions. False positive here will reject the application --> try to avoid as many as possible
-unsafeBr    = re.compile('BR\s+({}|{}|{}|{}|{})\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeBra   = re.compile('BRA\s+({}|{}|{}|{}|{})\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeMov   = re.compile('MOV(.W)?\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeMovB  = re.compile('MOV.B\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)###
-unsafeMova  = re.compile('MOVA\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeMovx  = re.compile('MOVX(.W)?\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeMovxB = re.compile('MOVX.B\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeMovxA = re.compile('MOVX.A\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
-unsafeCall  = re.compile('CALL\s+({}|{}|{}|{}|{}|{})\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode,immediateMode),re.I)
-unsafeCalla = re.compile('CALLA\s+({}|{}|{}|{}|{}|{})\s+'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode,immediateMode),re.I)
-unsafeRet   = re.compile('RET\s+',re.I)
-unsafeReti  = re.compile('RETI\s+',re.I)
-unsafeReta  = re.compile('RETA\s+',re.I)
+unsafeBr    = re.compile(r'^\s*BR\s+({}|{}|{}|{}|{})\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeBra   = re.compile(r'^\s*BRA\s+({}|{}|{}|{}|{})\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMov   = re.compile(r'^\s*MOV(\.W)?\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMovB  = re.compile(r'^\s*MOV\.B\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMova  = re.compile(r'^\s*MOVA\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMovx  = re.compile(r'^\s*MOVX(\.W)?\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMovxB = re.compile(r'^\s*MOVX\.B\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeMovxA = re.compile(r'^\s*MOVX\.A\s+({}|{}|{}|{}|{})\s*,\s*(PC|R0)\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode),re.I)
+unsafeCall  = re.compile(r'^\s*CALL\s+({}|{}|{}|{}|{}|{})\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode,immediateMode),re.I)
+unsafeCalla = re.compile(r'^\s*CALLA\s+({}|{}|{}|{}|{}|{})\s*$'.format(regMode,indexMode,indirectMode,symbolicMode,absoluteMode,immediateMode),re.I)
+unsafeRet   = re.compile(r'^\s*RET\s*$',re.I)
+unsafeReti  = re.compile(r'^\s*RETI\s*$',re.I)
+unsafeReta  = re.compile(r'^\s*RETA\s*$',re.I)
 
 #print(unsafeBr.pattern)
 #############################  WRITE CONTROL  ##################### 
 # Replace unsafe instructions. False positive here will reject the application --> try to avoid as many as possible
-writeMov    = re.compile("MOV(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeMovx   = re.compile("MOVX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeXor    = re.compile("XOR(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeXorx   = re.compile("XORX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeAdd    = re.compile("ADD(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeAddx   = re.compile("ADDX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeAddc   = re.compile("ADDC(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeAddcx  = re.compile("ADDCX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeDadd   = re.compile("DADD(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeDaddx  = re.compile("DADDX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeSub    = re.compile("SUB(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeSubx   = re.compile("SUBX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeSubc   = re.compile("SUBC(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writeSubcx  = re.compile("SUBCX(.W)?\s+({}|{})\s*,\s*({}|{})\s+".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
-writePop    = re.compile("POP(.W)?\s+({}|{})\s+".format(plusOneModeNoImm,indirectMode),re.I)
-writePopx   = re.compile("POPX(.W)?\s+({}|{})\s+".format(plusOneModeNoImm,indirectMode),re.I)
-writePush   = re.compile("PUSH(.W)?\s+({}|{})\s+".format(plusOneMode,plusZeroMode),re.I)
-writePushx  = re.compile("PUSHX(.W)?\s+({}|{})\s+".format(plusOneMode,plusZeroMode),re.I)
+writeMov    = re.compile(r"^\s*MOV(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeMovx   = re.compile(r"^\s*MOVX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeXor    = re.compile(r"^\s*XOR(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeXorx   = re.compile(r"^\s*XORX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeAdd    = re.compile(r"^\s*ADD(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeAddx   = re.compile(r"^\s*ADDX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeAddc   = re.compile(r"^\s*ADDC(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeAddcx  = re.compile(r"^\s*ADDCX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeDadd   = re.compile(r"^\s*DADD(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeDaddx  = re.compile(r"^\s*DADDX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeSub    = re.compile(r"^\s*SUB(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeSubx   = re.compile(r"^\s*SUBX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeSubc   = re.compile(r"^\s*SUBC(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writeSubcx  = re.compile(r"^\s*SUBCX(\.W)?\s+({}|{})\s*,\s*({}|{})\s*$".format(plusOneMode,plusZeroMode,plusOneModeNoImm,indirectMode),re.I)
+writePop    = re.compile(r"^\s*POP(\.W)?\s+({}|{})\s*$".format(plusOneModeNoImm,indirectMode),re.I)
+writePopx   = re.compile(r"^\s*POPX(\.W)?\s+({}|{})\s*$".format(plusOneModeNoImm,indirectMode),re.I)
+writePush   = re.compile(r"^\s*PUSH(\.W)?\s+({}|{})\s*$".format(plusOneMode,plusZeroMode),re.I)
+writePushx  = re.compile(r"^\s*PUSHX(\.W)?\s+({}|{})\s*$".format(plusOneMode,plusZeroMode),re.I)
 # Emulated ones
-writeRlax   = re.compile("RLAX(.W)?\s+({}|{})\s+".format(plusOneMode,plusZeroMode),re.I)
-writeRlcx   = re.compile("RLCX(.W)?\s+({}|{})\s+".format(plusOneMode,plusZeroMode),re.I)
-writeAdcx   = re.compile("ADCX(.W)?\s+({}|{})\s+".format(plusOneMode,plusZeroMode),re.I)
+writeRlax   = re.compile(r"^\s*RLAX(\.W)?\s+({}|{})\s*$".format(plusOneMode,plusZeroMode),re.I)
+writeRlcx   = re.compile(r"^\s*RLCX(\.W)?\s+({}|{})\s*$".format(plusOneMode,plusZeroMode),re.I)
+writeAdcx   = re.compile(r"^\s*ADCX(\.W)?\s+({}|{})\s*$".format(plusOneMode,plusZeroMode),re.I)
 #print(writeMov.pattern)
 
 ## Function for retrieving the current paranthesis count
@@ -177,31 +177,31 @@ secure_send = "sendCount"
 
 #If the virtual labels should not be used, use absolute addresses (to be synched!)
 if(virtualLabel == 0):
-    safe_br     = 0xfc00
-    safe_bra    = 0xfc1a
-    safe_call   = 0xfc34
-    safe_calla  = 0xfc70
-    safe_ret    = 0xfcac
-    safe_reti   = 0xfcea
-    safe_reta   = 0xfd32
+    safe_br     = "0xfc00"
+    safe_bra    = "0xfc1a"
+    safe_call   = "0xfc34"
+    safe_calla  = "0xfc70"
+    safe_ret    = "0xfcac"
+    safe_reti   = "0xfcea"
+    safe_reta   = "0xfd32"
 
-    write_mov   = 0xfd70
-    write_movx  = 0xfd84
-    write_xor   = 0xfd9a
-    write_xorx  = 0xfdae
-    write_add   = 0xfdc4
-    write_addx  = 0xfdd8
-    write_addc  = 0xfdee
-    write_addcx = 0xfe02
-    write_dadd  = 0xfe18
-    write_daddx = 0xfe2c
-    write_sub   = 0xfe42
-    write_subx  = 0xfe56
-    write_subc  = 0xfe6c
-    write_subcx = 0xfe80
+    write_mov   = "0xfd70"
+    write_movx  = "0xfd84"
+    write_xor   = "0xfd9a"
+    write_xorx  = "0xfdae"
+    write_add   = "0xfdc4"
+    write_addx  = "0xfdd8"
+    write_addc  = "0xfdee"
+    write_addcx = "0xfe02"
+    write_dadd  = "0xfe18"
+    write_daddx = "0xfe2c"
+    write_sub   = "0xfe42"
+    write_subx  = "0xfe56"
+    write_subc  = "0xfe6c"
+    write_subcx = "0xfe80"
 
-    secure_update= 0xfe9a
-    secure_xor = 0xfe9e
+    secure_update= "0xfe9a"
+    secure_xor = "0xfe9e"
 
 
 
@@ -214,9 +214,43 @@ store_sr_pointer = "R4"
 def replaceAddressH(match):
     return "0x"+match.group(1)
 
-hAddress = "([\da-f]+)h"
+hAddress = r"\b([\da-f]+)h\b"
 def evalAddress(string):
-    return(eval(re.sub(hAddress,replaceAddressH,string,flags=re.IGNORECASE)))
+    if string is None:
+        return None
+    expr = re.sub(hAddress, replaceAddressH, string.strip(), flags=re.IGNORECASE)
+    tokens = re.findall(r"[+-]|\b0x[\da-f]+\b|\b\d+\b|\S+", expr, flags=re.IGNORECASE)
+    if not tokens:
+        return None
+    total = 0
+    sign = 1
+    expect_num = True
+    for tok in tokens:
+        if tok == "+":
+            if not expect_num:
+                sign = 1
+                expect_num = True
+        elif tok == "-":
+            if expect_num:
+                sign = -sign
+            else:
+                sign = -1
+                expect_num = True
+        elif re.fullmatch(r"0x[\da-f]+", tok, flags=re.IGNORECASE):
+            if not expect_num:
+                return None
+            total += sign * int(tok, 16)
+            sign = 1
+            expect_num = False
+        elif re.fullmatch(r"\d+", tok):
+            if not expect_num:
+                return None
+            total += sign * int(tok, 10)
+            sign = 1
+            expect_num = False
+        else:
+            return None
+    return None if expect_num else total
 
 #Constants
 NONE=0
@@ -236,11 +270,11 @@ EXTENDED_BYTE=6
 # - mode: the type of operations, having word, address, extended, ....
 # - offset: offset to be used in the regular expression. If (.w) is present then it should be 1
 # RETURN: new lines with the safe operations
-def execReplace(match,labelToCall,mode=0,offset=0):
+def execReplace(match,labelToCall,mode=0,offset=0,origLine=None):
     logging.debug("Dynamic execution caught! {}".format(match.group(0)))
     #Check if it's absolute mode with an addresss
     
-    if labelToCall is not safe_reta and labelToCall is not safe_ret and labelToCall is not safe_reti and match.group(getOffsetMode(match.re.pattern,absoluteMode,True)) is not None: 
+    if labelToCall != safe_reta and labelToCall != safe_ret and labelToCall != safe_reti and match.group(getOffsetMode(match.re.pattern,absoluteMode,True)) is not None: 
         #Check the address and replace the instruction with a safe version only if it points to a write memory area
         #Retrieve math operations
         finalAdd = None
@@ -250,7 +284,7 @@ def execReplace(match,labelToCall,mode=0,offset=0):
             finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,absoluteMode,True,registerSyntax)+1)) # group 54 contains only the address and the operations
         if(finalAdd is not None): # It's an address
             if (finalAdd <= flashTopAdd and finalAdd >= flashBotAdd): #It's in a read only area. ALLOW IT
-                return match.group(0)
+                return origLine if origLine is not None else match.group(0)
 
     newInstructions = Template(
         "\n\n; Old Instruction: $old\n"
@@ -291,9 +325,9 @@ def execReplace(match,labelToCall,mode=0,offset=0):
 
     # Insert the different pointers and labels in the new instructions    
     if(mode==NONE):
-        newEntry = newInstructions.substitute(old=match.group(0),srPointer=store_sr_pointer,safeBr=labelToCall,jump=jumpType)
+        newEntry = newInstructions.substitute(old=match.group(0).strip(),srPointer=store_sr_pointer,safeBr=labelToCall,jump=jumpType)
     else: 
-        newEntry = newInstructions.substitute(old=match.group(0),srPointer=store_sr_pointer,dstPointer=store_dst_pointer,dst=match.group(1+offset),safeBr=labelToCall,jump=jumpType)
+        newEntry = newInstructions.substitute(old=match.group(0).strip(),srPointer=store_sr_pointer,dstPointer=store_dst_pointer,dst=match.group(1+offset).strip(),safeBr=labelToCall,jump=jumpType)
     
     #newEntry = newEntry.replace("$srcPointer",store_src_pointer)
     #print("execReplace: ", newEntry) 	    
@@ -306,51 +340,39 @@ def execReplace(match,labelToCall,mode=0,offset=0):
 # - mode: the type of operations, having word, address, extended, ....
 # - offset: (not used) offset to be used in the regular expression. If (.w) is present then it should be 1
 # RETURN: new lines with the safe operations
-def writeReplaceTwoOp(extended,match,labelToCall,offset=1):
+def writeReplaceTwoOp(extended,match,labelToCall,offset=1,oldInstr=None,origLine=None):
 
     #Check if it's absolute mode with an address
     if match.group(getOffsetMode(match.re.pattern,absoluteMode,False)) is not None: 
         #Check the address and replace the instruction with a safe version only if it points to a write memory area
         #Retrieve math operations
         finalAdd = None
-        logging.warning("Write with aboslute value {}".format(match.group(0)))
+        logging.warning("Write with absolute value {}".format(match.group(0).strip()))
         if match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax,address)) is not None: #& syntax WITH address
-            finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax,address))) #contains only the address and the operations
+            finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax)+1)) #contains only the address and the operations
             
         elif match.group(getOffsetMode(match.re.pattern,absoluteMode,False,registerSyntax,address)) is not None: #x(SR) syntax with address
-            finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,absoluteMode,False,registerSyntax,address))) # group contains only the address and the operations
+            finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,absoluteMode,False,registerSyntax)+1)) # group contains only the address and the operations
             
         if(finalAdd is not None): # It's an address
             if (finalAdd <= flashTopAdd and finalAdd >= flashBotAdd): #It's in a read only area. It can be checked by the verifier
-                return match.group(0)
+                return origLine if origLine is not None else match.group(0)
 
 
-    logging.debug("Write danger for: {}\nSrc {} and Dst {}".format(match.group(0),match.group(1+offset),match.group(85+offset)))
+    displayOld = oldInstr if oldInstr is not None else match.group(0).strip()
+    srcOperand = match.group(1+offset).strip()
+    logging.debug("Write danger for: {}\nSrc {}".format(displayOld, srcOperand))
 
-
-    #Write Mov optimisation --> allow safe values to be stored anywhere in memory (no risk of unlocking memory controller)
-    if(labelToCall is write_mov or labelToCall is write_movx):
-        if(match.group(getOffsetMode(match.re.pattern,immediateMode,True)) is not None): #Immediate MOV instruction
-            patternUnlock = re.compile("(0xa5[[:alnum:]]{2}|a5[[:alnum:]]{2}h|42(2[4-8][0-9]|29[0-9]|3[0-9]{2}|4[0-8][0-9]|49[0-5]))",re.I)
-            if(not patternUnlock.search(match.group(getOffsetMode(match.re.pattern,immediateMode,True)+1))):
-                return "\t"+match.group(0)
-    if(labelToCall is write_add or labelToCall is write_addx):
-        if(match.group(getOffsetMode(match.re.pattern,immediateMode,True)) is not None): #Immediate ADD instruction
-            finalAdd = evalAddress(match.group(getOffsetMode(match.re.pattern,immediateMode,True)+1))
-            if finalAdd > 4096 or finalAdd < 3585: #Cannot bring 96[00-ff] to A5[00-ff] with greater or lower values!
-                return "\t"+match.group(0)
-
-
-
+    # Note: In DFA-disabled CADA, TOCTOU write counting (INC.W R8) is ENABLED, so ALL non-flash
+    # memory writes (including immediate writes) must invoke write_*_fun to keep R8 synchronized.
 
     # Destination could be indexed, symbolic, absolute or indirect (no increment)
-        
-    logging.warning("group total {}".format(match.group(0)))
+    logging.warning("group total {}".format(displayOld))
 
     #indexed Mode 
     if match.group(getOffsetMode(match.re.pattern,indexMode,False)): 
-        dstRegister = match.group(getOffsetMode(match.re.pattern,indexMode,False,registerPart_IndexMode))
-        dstOffset = match.group(getOffsetMode(match.re.pattern,indexMode,False,offsetPart_IndexMode))
+        dstRegister = match.group(getOffsetMode(match.re.pattern,indexMode,False,registerPart_IndexMode)).strip()
+        dstOffset = match.group(getOffsetMode(match.re.pattern,indexMode,False,offsetPart_IndexMode)).strip()
         logging.warning("offset {} and reg {}. Computed: {}  {}".format(dstOffset,dstRegister,getOffsetMode(match.re.pattern,indexMode,False,registerPart_IndexMode),getOffsetMode(match.re.pattern,indexMode,False,offsetPart_IndexMode)))
         
         newEntry = Template(
@@ -358,27 +380,32 @@ def writeReplaceTwoOp(extended,match,labelToCall,offset=1):
         "\tMOV SR, $srPointer\n"
         "\tDINT\n\tNOP\n"
         "\t$mov $src, $srcPointer\n"
-        "\t$mov $dstRegister, $dstPointer\n" 
+        "\t$addrMov $dstRegister, $dstPointer\n" 
         "\tADDA #$offset, $dstPointer\n"
         "\tCALL #$safeCall\n"
-        ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,src=match.group(1+offset),srcPointer=store_src_pointer,dstRegister=dstRegister,offset=dstOffset, dstPointer=store_dst_pointer,safeCall=labelToCall)
+        ";End safe sequence\n\n").safe_substitute(old=displayOld,srPointer=store_sr_pointer,src=srcOperand,srcPointer=store_src_pointer,dstRegister=dstRegister,offset=dstOffset, dstPointer=store_dst_pointer,safeCall=labelToCall)
     
     #symbolic mode
     elif match.group(getOffsetMode(match.re.pattern,symbolicMode)): 
-        dstOffset = match.group(getOffsetMode(match.re.pattern,symbolicMode,False,offsetPart_SymbolicMode))
+        symFull = match.group(getOffsetMode(match.re.pattern,symbolicMode)).strip()
+        dstOffset = match.group(getOffsetMode(match.re.pattern,symbolicMode,False,offsetPart_SymbolicMode)).strip()
+        if symFull.upper().endswith(("(PC)", "(R0)")):
+            addrSeq = "\t$addrMov PC, $dstPointer\n\tADDA #$offset, $dstPointer\n"
+        else:
+            # Bare symbolic label (e.g. MOV R9, sym_var): target address is #sym_var directly
+            addrSeq = "\t$addrMov #$offset, $dstPointer\n"
         newEntry = Template(
         "\n\n; Old Instruction: $old\n"
         "\tMOV SR, $srPointer\n"
         "\tDINT\n\tNOP\n"
         "\t$mov $src, $srcPointer\n"
-        "\t$mov PC, $dstPointer\n" 
-        "\tADDA #$offset, $dstPointer\n"
+        + addrSeq +
         "\tCALL #$safeCall\n"
-        ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,src=match.group(1+offset),srcPointer=store_src_pointer,offset=dstOffset, dstPointer=store_dst_pointer,safeCall=labelToCall)
+        ";End safe sequence\n\n").safe_substitute(old=displayOld,srPointer=store_sr_pointer,src=srcOperand,srcPointer=store_src_pointer,offset=dstOffset, dstPointer=store_dst_pointer,safeCall=labelToCall)
 
     #indirect Mode
     elif match.group(getOffsetMode(match.re.pattern,indirectMode)): 
-        dstRegister = match.group(getOffsetMode(match.re.pattern,indirectMode,False,registerPart_IndrectMode))
+        dstRegister = match.group(getOffsetMode(match.re.pattern,indirectMode,False,registerPart_IndrectMode)).strip()
         logging.warning("Indirect mode. Register: {}".format(dstRegister))
 
         newEntry = Template(
@@ -386,77 +413,62 @@ def writeReplaceTwoOp(extended,match,labelToCall,offset=1):
         "\tMOV SR, $srPointer\n"
         "\tDINT\n\tNOP\n"
         "\t$mov $src, $srcPointer\n"
-        "\t$mov $dstRegister, $dstPointer\n" 
+        "\t$addrMov $dstRegister, $dstPointer\n" 
         "\tCALL #$safeCall\n"
-        ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,src=match.group(1+offset),srcPointer=store_src_pointer,dstRegister=dstRegister, dstPointer=store_dst_pointer,safeCall=labelToCall)
+        ";End safe sequence\n\n").safe_substitute(old=displayOld,srPointer=store_sr_pointer,src=srcOperand,srcPointer=store_src_pointer,dstRegister=dstRegister, dstPointer=store_dst_pointer,safeCall=labelToCall)
     
     #absolute Mode
     elif match.group(getOffsetMode(match.re.pattern,absoluteMode)): 
         if match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax)) is not None:  # &syntax
-            dst = match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax)+1) #Remove &
+            dst = match.group(getOffsetMode(match.re.pattern,absoluteMode,False,normalSyntax)+1).strip() #Remove &
         else:  #  add/label(R2) syntax
-            dst = match.group(getOffsetMode(match.re.pattern,absoluteMode,False,registerSyntax)+1) #Remove (R2)
+            dst = match.group(getOffsetMode(match.re.pattern,absoluteMode,False,registerSyntax)+1).strip() #Remove (R2)
         newEntry = Template(
             "\n\n; Old Instruction: $old\n"
             "\tMOV SR, $srPointer\n"
             "\tDINT\n\tNOP\n"
             "\t$mov $src, $srcPointer\n"
-            "\t$mov #$dst, $dstPointer\n" #dst without &
+            "\t$addrMov #$dst, $dstPointer\n" #dst without &
             "\tCALL #$safeCall\n"
-            ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,src=match.group(1+offset),srcPointer=store_src_pointer,dst=dst,dstPointer=store_dst_pointer,safeCall=labelToCall)
+            ";End safe sequence\n\n").safe_substitute(old=displayOld,srPointer=store_sr_pointer,src=srcOperand,srcPointer=store_src_pointer,dst=dst,dstPointer=store_dst_pointer,safeCall=labelToCall)
     if extended:
-        newEntry = Template(newEntry).substitute(mov="MOVX")
+        newEntry = Template(newEntry).substitute(mov="MOVX", addrMov="MOVA")
     else:
-        newEntry = Template(newEntry).substitute(mov="MOV")
+        newEntry = Template(newEntry).substitute(mov="MOV", addrMov="MOV")
     return newEntry
 
-# Function to replace an unsafe pop instruction (e.g. br or call)
-# Params:
-# - match: the matched regular expression containing the unsafe instruction
-# - labelToCall: the label, or address, at which the safe function to be called can be found
-# - mode: the type of operations, having word, address, extended, ....
-# - offset: (not used) offset to be used in the regular expression. If (.w) is present then it should be 1
-# RETURN: new lines with the safe operations
-def writeReplacePop(extended,match,labelToCall,offset=1):
-    logging.debug("Write danger for: {}".format(match.group(0)))
-    
-    newEntry = Template(
-        "\n; Old Instruction: $old\n"
-        "\tMOV SR, $srPointer\n"
-        "\tDINT\n\tNOP\n"
-        "\t$mov @SP+, $srcPointer\n"
-        "\t$mov $dst, $dstPointer\n"
-        "\tCALL #$safeCall\n"
-        ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,srcPointer=store_src_pointer,dst=match.group(1+offset),dstPointer=store_dst_pointer,safeCall=labelToCall)
+# Function to replace an unsafe pop instruction (emulated as MOV @SP+, dst)
+def writeReplacePop(extended,match,labelToCall,offset=1,origLine=None):
+    oldInstr = match.group(0).strip()
+    logging.debug("Write danger for: {}".format(oldInstr))
+    dst = match.group(1+offset).strip()
     if extended:
-        newEntry = Template(newEntry).substitute(mov="MOVX")
+        emulated = "\tMOVX @SP+, {}\n".format(dst)
+        emulatedMatch = writeMovx.search(emulated)
     else:
-        newEntry = Template(newEntry).substitute(mov="MOV")
-    return newEntry
+        emulated = "\tMOV @SP+, {}\n".format(dst)
+        emulatedMatch = writeMov.search(emulated)
+    if emulatedMatch:
+        return writeReplaceTwoOp(extended, emulatedMatch, labelToCall, oldInstr=oldInstr, origLine=origLine)
+    return origLine if origLine is not None else match.group(0)
 
-# Function to replace an unsafe push instruction (e.g. br or call)
-# Params:
-# - match: the matched regular expression containing the unsafe instruction
-# - labelToCall: the label, or address, at which the safe function to be called can be found
-# - mode: the type of operations, having word, address, extended, ....
-# - offset: (not used) offset to be used in the regular expression. If (.w) is present then it should be 1
-# RETURN: new lines with the safe operations
+# Function to replace an unsafe push instruction
 def writeReplacePush(extended,match,labelToCall,offset=1):
-    logging.debug("Write danger for: {}".format(match.group(0)))
+    logging.debug("Write danger for: {}".format(match.group(0).strip()))
     
     newEntry = Template(
         "\n\n; Old Instruction: $old\n"
         "\tMOV SR, $srPointer\n"
         "\tDINT\n\tNOP\n"
-        "\tDECD SP\n"
         "\t$mov $src, $srcPointer\n"
-        "\t$mov SP, $dstPointer\n"
+        "\tDECD SP\n"
+        "\t$addrMov SP, $dstPointer\n"
         "\tCALL #$safeCall\n"
-        ";End safe sequence\n\n").safe_substitute(old=match.group(0),srPointer=store_sr_pointer,srcPointer=store_src_pointer,src=match.group(1+offset),dstPointer=store_dst_pointer,safeCall=labelToCall)
+        ";End safe sequence\n\n").safe_substitute(old=match.group(0).strip(),srPointer=store_sr_pointer,srcPointer=store_src_pointer,src=match.group(1+offset).strip(),dstPointer=store_dst_pointer,safeCall=labelToCall)
     if extended:
-        newEntry = Template(newEntry).substitute(mov="MOVX")
+        newEntry = Template(newEntry).substitute(mov="MOVX", addrMov="MOVA")
     else:
-        newEntry = Template(newEntry).substitute(mov="MOV")
+        newEntry = Template(newEntry).substitute(mov="MOV", addrMov="MOV")
     return newEntry
 
 
@@ -467,115 +479,116 @@ dynamicJumps = 0
 returnInstructions = 0
 while line:    
     newEntry = line
+    codeLine = line.split(';', 1)[0]
     
     #EXECUTION CONTROL
-    match = unsafeBr.search(line)
+    match = unsafeBr.search(codeLine)
     if(match):
-        newEntry = execReplace(match,safe_br,mode=WORD,offset=0)
+        newEntry = execReplace(match,safe_br,mode=WORD,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeBra.search(line)):
-        newEntry = execReplace(match,safe_bra,mode=ADDRESS,offset=0)
+    elif(match := unsafeBra.search(codeLine)):
+        newEntry = execReplace(match,safe_bra,mode=ADDRESS,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMov.search(line)):
-        newEntry = execReplace(match,safe_br,mode=WORD,offset=1)
+    elif(match := unsafeMov.search(codeLine)):
+        newEntry = execReplace(match,safe_br,mode=WORD,offset=1,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMovx.search(line)):
-        newEntry = execReplace(match,safe_br,mode=EXTENDED,offset=1)
+    elif(match := unsafeMovx.search(codeLine)):
+        newEntry = execReplace(match,safe_br,mode=EXTENDED,offset=1,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMova.search(line)):
-        newEntry = execReplace(match,safe_bra,mode=ADDRESS,offset=0)
+    elif(match := unsafeMova.search(codeLine)):
+        newEntry = execReplace(match,safe_bra,mode=ADDRESS,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMovxA.search(line)):
-        newEntry = execReplace(match,safe_bra,mode=EXTENDED_ADDRESS,offset=0)
+    elif(match := unsafeMovxA.search(codeLine)):
+        newEntry = execReplace(match,safe_bra,mode=EXTENDED_ADDRESS,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMovB.search(line)):
-        newEntry = execReplace(match,safe_br,mode=BYTE,offset=0)
+    elif(match := unsafeMovB.search(codeLine)):
+        newEntry = execReplace(match,safe_br,mode=BYTE,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeMovxB.search(line)):
-        newEntry = execReplace(match,safe_br,mode=BYTE_EXTENDED,offset=0)
+    elif(match := unsafeMovxB.search(codeLine)):
+        newEntry = execReplace(match,safe_br,mode=EXTENDED_BYTE,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeCall.search(line)):
-        newEntry = execReplace(match,safe_call,mode=WORD,offset=0)
+    elif(match := unsafeCall.search(codeLine)):
+        newEntry = execReplace(match,safe_call,mode=WORD,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeCalla.search(line)):
-        newEntry = execReplace(match,safe_calla,mode=ADDRESS,offset=0)
+    elif(match := unsafeCalla.search(codeLine)):
+        newEntry = execReplace(match,safe_calla,mode=ADDRESS,offset=0,origLine=line)
         dynamicJumps+=1
-    elif(match := unsafeRet.search(line)):
-        newEntry = execReplace(match,safe_ret,mode=NONE,offset=0)
+    elif(match := unsafeRet.search(codeLine)):
+        newEntry = execReplace(match,safe_ret,mode=NONE,offset=0,origLine=line)
         returnInstructions+=1
-    elif(match := unsafeReti.search(line)):
-        newEntry = execReplace(match,safe_reti,mode=NONE,offset=0)
+    elif(match := unsafeReti.search(codeLine)):
+        newEntry = execReplace(match,safe_reti,mode=NONE,offset=0,origLine=line)
         returnInstructions+=1
-    elif(match := unsafeReta.search(line)):
-        newEntry = execReplace(match,safe_reta,mode=NONE,offset=0)
+    elif(match := unsafeReta.search(codeLine)):
+        newEntry = execReplace(match,safe_reta,mode=NONE,offset=0,origLine=line)
         returnInstructions+=1
 
     ## WRITE CONTROL
-    elif(match := writeMov.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_mov)
+    elif(match := writeMov.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_mov,origLine=line)
     
-    elif(match := writeMovx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_movx)
+    elif(match := writeMovx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_movx,origLine=line)
 
-    elif(match := writeXor.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_xor)
+    elif(match := writeXor.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_xor,origLine=line)
     
-    elif(match := writeXorx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_xorx)
+    elif(match := writeXorx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_xorx,origLine=line)
 
-    elif(match := writeAdd.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_add)
+    elif(match := writeAdd.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_add,origLine=line)
     
-    elif(match := writeAddx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_addx)
+    elif(match := writeAddx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_addx,origLine=line)
     
-    elif(match := writeAddc.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_addc)
+    elif(match := writeAddc.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_addc,origLine=line)
     
-    elif(match := writeAddcx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_addcx)
+    elif(match := writeAddcx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_addcx,origLine=line)
     
-    elif(match := writeDadd.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_daddc)
+    elif(match := writeDadd.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_dadd,origLine=line)
     
-    elif(match := writeDaddx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_daddx)
+    elif(match := writeDaddx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_daddx,origLine=line)
 
-    elif(match := writeSub.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_sub)
+    elif(match := writeSub.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_sub,origLine=line)
     
-    elif(match := writeSubx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_subx)
+    elif(match := writeSubx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_subx,origLine=line)
 
-    elif(match := writeSubc.search(line)):
-        newEntry = writeReplaceTwoOp(0,match,write_subc)
+    elif(match := writeSubc.search(codeLine)):
+        newEntry = writeReplaceTwoOp(0,match,write_subc,origLine=line)
     
-    elif(match := writeSubcx.search(line)):
-        newEntry = writeReplaceTwoOp(1,match,write_subcx)
+    elif(match := writeSubcx.search(codeLine)):
+        newEntry = writeReplaceTwoOp(1,match,write_subcx,origLine=line)
     
     # POP and PUSH
-    elif(match := writePop.search(line)):
-        newEntry = writeReplacePop(0,match,write_mov)
+    elif(match := writePop.search(codeLine)):
+        newEntry = writeReplacePop(0,match,write_mov,origLine=line)
     
-    elif(match := writePopx.search(line)):
-        newEntry = writeReplacePop(1,match,write_movx)
+    elif(match := writePopx.search(codeLine)):
+        newEntry = writeReplacePop(1,match,write_movx,origLine=line)
 
-    elif(match := writePush.search(line)):
+    elif(match := writePush.search(codeLine)):
         newEntry = writeReplacePush(0,match,write_mov)
     
-    elif(match := writePushx.search(line)):
+    elif(match := writePushx.search(codeLine)):
         newEntry = writeReplacePush(1,match,write_movx)
 
     # Emulated instructions #TODO: add all of the emulated ones
-    elif(match := writeRlax.search(line)):
-        string = "\tADDX {},{}\n".format(match.group(2),match.group(2))
-        if(match := writeAddx.search(string)):
-            newEntry = writeReplaceTwoOp(1,match,write_addx)
+    elif(match := writeRlax.search(codeLine)):
+        string = "\tADDX {},{}\n".format(match.group(2).strip(),match.group(2).strip())
+        if(match2 := writeAddx.search(string)):
+            newEntry = writeReplaceTwoOp(1,match2,write_addx,oldInstr=match.group(0).strip(),origLine=line)
 
-    elif(match := writeRlcx.search(line)):
-        string = "\tADDCX {},{}\n".format(match.group(2),match.group(2))
-        if(match := writeAddcx.search(string)):
-            newEntry = writeReplaceTwoOp(1,match,write_addcx)
+    elif(match := writeRlcx.search(codeLine)):
+        string = "\tADDCX {},{}\n".format(match.group(2).strip(),match.group(2).strip())
+        if(match2 := writeAddcx.search(string)):
+            newEntry = writeReplaceTwoOp(1,match2,write_addcx,oldInstr=match.group(0).strip(),origLine=line)
     
     #ADCX is always safe
     #elif(match := writeAdcx.search(line)):
