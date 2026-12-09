@@ -1,5 +1,4 @@
-//#include <RAhook.h>
-#include <klee/klee.h>
+#include "msp430_model.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -18,11 +17,11 @@
 enum {GPS_SENTENCE_GPGGA,  GPS_SENTENCE_GPRMC, GPS_SENTENCE_OTHER};
 static const float GPS_INVALID_F_ANGLE, GPS_INVALID_F_ALTITUDE, GPS_INVALID_F_SPEED;
 int encodedCharCount = 0; 
-unsigned char parity =0;
+uint8_t parity =0;
 int isChecksumTerm = 0;
-unsigned char curSentenceType = GPS_SENTENCE_OTHER;
-unsigned char curTermNumber = 0;
-unsigned char curTermOffset = 0;
+uint8_t curSentenceType = GPS_SENTENCE_OTHER;
+uint8_t curTermNumber = 0;
+uint8_t curTermOffset = 0;
 char term[_GPS_MAX_FIELD_SIZE] = {'\0','\0','\0','\0','\0','\0','\0','\0','\0','\0','\0','\0','\0','\0','\0'};
 int sentenceHasFix = 0;
 int passedChecksumCount = 0;
@@ -300,7 +299,7 @@ int gps_encode(char c) {
 
     switch(c){
         case ',':
-            parity ^= (unsigned char)c;
+            parity ^= (uint8_t)c;
         case '\r':
         case '\n':
         case '*':
@@ -390,14 +389,8 @@ void gpsdump()
 }
 
 int main(){
-    char * input_buffer = "$GPRMC\n10.23,A,-24,N,54,W,15.43,99.9,1234*34\n"; // $GPRMC\n10.23,A,-24,N,54,W,15.43,99.9,1234*34\n$GPGGA\n10.23,-9,S,13,E,1,Doesnt matter,12.34,56.78*12\n\0";
-    char klee_input_buffer[47];
-
-    klee_make_symbolic(klee_input_buffer,
-                       sizeof(klee_input_buffer),
-                       "gps_nmea_stream");
-
-    input_buffer = klee_input_buffer;
+    char input_buffer[47] = "$GPRMC\n10.23,A,-24,N,54,W,15.43,99.9,1234*34\n"; // $GPRMC\n10.23,A,-24,N,54,W,15.43,99.9,1234*34\n$GPGGA\n10.23,-9,S,13,E,1,Doesnt matter,12.34,56.78*12\n\0";
+    klee_make_symbolic(input_buffer, sizeof(input_buffer), "input_buffer");
     int buffer_length = 47; 
     for (int buffer_index = 0; buffer_index < buffer_length; buffer_index++){
         gps_encode(input_buffer[buffer_index]);

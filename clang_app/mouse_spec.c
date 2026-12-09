@@ -1,5 +1,4 @@
-//#include <RAhook.h>
-#include <klee/klee.h>
+#include "msp430_model.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -60,7 +59,7 @@ void mouseMove(int x, int y, signed char wheel)
 	m[1] = limit_xy(x);
 	m[2] = limit_xy(y);
 	m[3] = wheel;
-	//HID().SendReport(1,m,4);
+	printf("HID report\n");
 }
 
 void mouseClick(uint8_t b)
@@ -141,7 +140,7 @@ void handleMouse() {
 }
 
 bool digitalRead(int button){
-	return !lastSwitchState;
+	return msp430_gpio_level("mouse_gpio");
 }
 
 /**
@@ -163,26 +162,7 @@ bool readMouseButton(int button, bool lastState, unsigned char mode) {
 }
 
 int main() {
-  klee_make_symbolic(mockReads,
-                     sizeof(mockReads),
-                     "mouse_adc_trace");
-
-  klee_make_symbolic(&lastSwitchState,
-                     sizeof(lastSwitchState),
-                     "mouse_initial_switch_state");
-
-  klee_make_symbolic(&lastMouseLeftState,
-                     sizeof(lastMouseLeftState),
-                     "mouse_initial_left_state");
-
-  klee_make_symbolic(&lastMouseRightState,
-                     sizeof(lastMouseRightState),
-                     "mouse_initial_right_state");
-
-  for (int i = 0; i < 200; ++i) {
-      klee_assume(mockReads[i] >= -200);
-      klee_assume(mockReads[i] <= 200);
-  }
+    klee_make_symbolic(mockReads, sizeof(mockReads), "mockReads");
   for(int i=0; i<100; i++){
     // check if mouse in ON/OFF
     if (readMouseButton(MOUSE_SWITCH, lastSwitchState, INPUT_LOW_MODE)) {

@@ -1,70 +1,93 @@
-#include <klee/klee.h>
-#include <stdio.h>
+#include "msp430_model.h"
 #include <stdint.h>
 
-#define MAX_READINGS 83
+/* -- Constants -- */
+#define TEMP_PIN        BIT2        // P2.2 as TEMP_PIN
+#define MAX_READINGS    83
 
-uint8_t data[5];
-uint8_t valid_reading;
-uint8_t sensor_response[5];  // Symbolic input: 5 bytes from sensor
+// Temperature sensor output data
+uint8_t data[5] = {0, 0, 0, 0, 0};
+uint8_t valid_reading = 0;
+
+/* -- Function Declarations -- */
+void delay(unsigned int us);
+void read_data();
+uint16_t get_temperature();
+uint16_t get_humidity();
+
+void delay(unsigned int us) {
+    volatile unsigned int i;
+    for (i = 0; i < us; i++);
+}
 
 void read_data() {
+    uint8_t counter = 0;
     uint16_t j = 0, i;
-    uint8_t counter;
-    uint8_t bit_index = 0;
 
+    // Pull signal high & delay
+    MSP430_WRITE(P2OUT, |=, TEMP_PIN);
+    delay(250);
+
+    // Pull signal low for 20us
+    MSP430_WRITE(P2OUT, &=, ~TEMP_PIN);
+    delay(20);
+
+    // Pull signal high for 40us
+    MSP430_WRITE(P2OUT, |=, TEMP_PIN);
+    delay(40);
+
+    // Read timings
     for (i = 0; i < MAX_READINGS; i++) {
-        // Symbolic bit decision
-        if (bit_index < 40) {
-            uint8_t byte_idx = bit_index / 8;
-            uint8_t bit_pos = 7 - (bit_index % 8);
-            uint8_t bit = (sensor_response[byte_idx] >> bit_pos) & 1;
-            counter = bit ? 12 : 4;  // 1 → counter > 6 → set bit
-        } else {
-            counter = 0;
-        }
+        counter += (P2IN & TEMP_PIN);
 
+        // Ignore first 3 transitions
         if ((i >= 4) && ((i & 0x01) == 0x00)) {
+            // Shove each bit into the storage bytes
             data[j >> 3] <<= 1;
-            if (counter > 6) {
+            if (counter > 6)
                 data[j >> 3] |= 1;
-            }
             j++;
         }
-
-        if (i >= 4 && (i % 2) == 1) bit_index++;
     }
 
-    // Path conditions
-    if (j >= 40) {
-        uint8_t checksum = (data[0] + data[1] + data[2] + data[3]) & 0xFF;
-        if (data[4] == checksum) {
-            valid_reading = 1;
-            klee_print_expr("VALID READING ACCEPTED: Temp=", (data[2] << 8) | data[3],
-                            "Humidity=", (data[0] << 8) | data[1]);
-        } else {
-            valid_reading = 0;
-            printf("Checksum failed (safe reject).\n");
-        }
+    // Check we read 40 bits and that the checksum matches
+    if ((j >= 40) && (data[4] == ((data[0] + data[1] + data[2] + data[3]) & 0xFF))) {
+        valid_reading = 1;
     } else {
         valid_reading = 0;
-        printf("Incomplete data (j < 40).\n");
     }
+}
+
+uint16_t get_temperature() {
+    read_data();
+
+    uint16_t t = data[2];
+    t |= (data[3] << 8);
+    return t;
+}
+
+uint16_t get_humidity() {
+    read_data();
+
+    uint16_t h = data[0];
+    h |= (data[1] << 8);
+    return h;
 }
 
 int main() {
-    // Symbolize the 5-byte sensor response
-    klee_make_symbolic(sensor_response, sizeof(sensor_response), "sensor_response");
+    MSP430_WRITE(WDTCTL, =, WDTPW | WDTHOLD);   // Stop watchdog timer
 
-    // Optional constraints: realistic ranges
-    // klee_assume(sensor_response[1] < 10);  // decimal part < 10
-    // klee_assume(sensor_response[3] < 10);
-
-    read_data();
-
-    if (valid_reading) {
-        printf("TRUSTED: Sensor data accepted.\n");
-    }
+    MSP430_WRITE(P2DIR, &=, ~TEMP_PIN);         // Set P2.2 as input (TEMP_PIN)
+    MSP430_WRITE(P5DIR, =, 0xFF);               // Set P5 as output (LED control)
+    MSP430_WRITE(P5OUT, =, 0x00);               // Initialize LED to be off
+    
+    //TA0CTL = TASSEL_1 + ID_0 + MC_2;   // Start the timer with frequency of 32768 Hz
+    // Get sensor readings
+    uint16_t temp = get_temperature();
+    // uint16_t humidity = get_humidity(); // Uncomment if needed
+    //register unsigned int stop = TA0R; // Stop timer
+    // Add more processing or output code if needed
 
     return 0;
 }
+

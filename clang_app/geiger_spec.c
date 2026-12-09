@@ -1,30 +1,29 @@
 #include <stdio.h>
-//#include <RAhook.h>
-#include <klee/klee.h>
+#include "msp430_model.h"
 
 long bouncer_state;
-unsigned char signals[] = {0b00000001, 0b00000001, 0b00000000, 0b00000010, 0b00000011, 0b00000000, 0b00000000, 0b00000001, 0b00000011, 0b00000011, 0b00000001, 0b00000010, 0b00000010, 0b00000000};
+uint8_t signals[] = {0b00000001, 0b00000001, 0b00000000, 0b00000010, 0b00000011, 0b00000000, 0b00000000, 0b00000001, 0b00000011, 0b00000011, 0b00000001, 0b00000010, 0b00000010, 0b00000000};
 int sig_len = 14;
 int sig_idx = 0;
 
 // Lets emulate the bouncer
-const unsigned char DEBOUNCED_STATE = 0b00000001;
-const unsigned char UNSTABLE_STATE = 0b00000010;
-const unsigned char CHANGED_STATE = 0b00000100;
+const uint8_t DEBOUNCED_STATE = 0b00000001;
+const uint8_t UNSTABLE_STATE = 0b00000010;
+const uint8_t CHANGED_STATE = 0b00000100;
 
-void setStateFlag(const unsigned char flag) {
+void setStateFlag(const uint8_t flag) {
     bouncer_state |= flag;
 }
 
-void unsetStateFlag(const unsigned char flag) {
+void unsetStateFlag(const uint8_t flag) {
     bouncer_state &= ~flag;
 }
 
-void toggleStateFlag(const unsigned char flag) {
+void toggleStateFlag(const uint8_t flag) {
     bouncer_state ^= flag;
 }
 
-long getStateFlag(const unsigned char flag) {
+long getStateFlag(const uint8_t flag) {
     return ((bouncer_state & flag) != 0);
 }  
 void changeState(){
@@ -69,11 +68,8 @@ int bouncer_read() {
 }
 
 int main() {
+    klee_make_symbolic(signals, sizeof(signals), "signals");
 
-  klee_make_symbolic(signals,
-                     sizeof(signals),
-                     "geiger_signal_trace");
-  
   char datastring[] = {'\0','\0','\0','\0','\0','\0','\0','\0','\0','\0'};
   int index = 0;
 
